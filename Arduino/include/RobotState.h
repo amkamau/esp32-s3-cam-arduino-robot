@@ -2,9 +2,15 @@
 
 struct RobotState
 {
+    // First boot
+    bool FirstBoot = true;
+
     // Ultrasonic
-    int angle = 0;
-    int distance = 0;
+    int ServoAngle = 90;
+    bool ServoAngleWritten = false;
+    bool ServoAnglesReady = false;
+    char readAngles[400] = "";
+    unsigned long UltrasonicLastReadTime = 0;
 
     // IR sensors
     bool frontLeft = false;
@@ -13,13 +19,14 @@ struct RobotState
     bool rearRight = false;
 
     // Commands from PC
-    bool scanning = false;
+    bool scanning = true;
     bool ledState = false;
+    
 
     // Gyro
-    float angleX = 0;
-    float angleY = 0;
-    float angleZ = 0;
+    int angleX = 0;
+    int angleY = 0;
+    int angleZ = 0;
     unsigned long lastTime = 0;
 
     // movements

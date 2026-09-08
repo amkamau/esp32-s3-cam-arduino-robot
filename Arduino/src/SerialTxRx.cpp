@@ -8,9 +8,6 @@ static String rxBuffer = "";
 SoftwareSerial espSerial(2, 3);  // RX, TX
 
 static String prevRobotState = "";
-static unsigned long lastAngleX = 0;
-static unsigned long lastAngleY = 0;
-static unsigned long lastAngleZ = 0;
 
 void SerialEsp_Init() {
     espSerial.begin(115200);
@@ -37,31 +34,35 @@ void Serial_Read(RobotState &state)
     }
 }
 
-void Serial_Send(const RobotState &state){  
-    
-    // if (millis() - lastSend < 40) return;   // 25 Hz
-    // lastSend = millis();
-    
-    if (lastAngleX == 0 || abs(lastAngleX-state.angleX) >= 5){lastAngleX = state.angleX;}   
-    if (lastAngleY == 0 || abs(lastAngleY-state.angleY) >= 5){lastAngleY = state.angleY;}   
-    if (lastAngleZ == 0 || abs(lastAngleZ-state.angleZ) >= 5){lastAngleZ = state.angleZ;}   
+void Serial_Send(RobotState &state){  
 
     String packet =
-            String(state.angle) + "," +
-            String(state.distance) + ",(" +
-            String(state.frontLeft) + String(state.frontRight) + String(state.rearLeft) + String(state.rearRight) + ")," +
+            String(state.frontLeft) + String(state.frontRight) + String(state.rearLeft) + String(state.rearRight) + "," +
             String(state.scanning) + ",(" +
-            String(lastAngleX) + "," +
-            String(lastAngleY) + "," +
-            String(lastAngleZ) + "),(" +
+            String(state.angleX) + "," +
+            String(state.angleY) + "," +
+            String(state.angleZ) + "),(" +
             String(state.direction) + "," +
             String(state.motorSpeed) + ")";
 
+    if(state.ServoAnglesReady && state.scanning){               
+        
+        String ultrasonic_packet = "USR" + String(state.readAngles);
 
-    if (packet != prevRobotState || prevRobotState == ""){ 
-        espSerial.println(packet);
-        Serial.println("Robot state: " + packet);        
+        espSerial.println(ultrasonic_packet);
+        Serial.println(String(state.readAngles));
+
+        state.ServoAnglesReady = false;
+        state.readAngles[0] = '\0'; 
+
     }
+
+    if (packet != prevRobotState || prevRobotState == "" || state.FirstBoot){ 
+        espSerial.println(packet);
+        Serial.println("Robot state: " + packet);     
+        if(state.FirstBoot){state.FirstBoot = false; }   
+    }
+
     prevRobotState = packet; 
 
 }
@@ -92,7 +93,6 @@ void Serial_Decode(RobotState &state, const String &command)
 
     // Module 2 - Motors
     if (command.charAt(7) == '2') {
-
         state.direction = command.substring(8, 9).toInt();
         state.motorSpeed = command.substring(9, 12).toInt();
         if(command.substring(12, 13).toInt() == 1){

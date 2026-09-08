@@ -33,9 +33,9 @@ void Gyro_Update(RobotState &state){
         Vector g = gyro.readNormalize();
 
         // Integrate angular velocity to get angle
-        state.angleX += g.XAxis * dt;
-        state.angleY += g.YAxis * dt;
-        state.angleZ += g.ZAxis * dt;
+        state.angleX += int(g.XAxis * dt);
+        state.angleY += int(g.YAxis * dt);
+        state.angleZ += int(g.ZAxis * dt);
 
         //   // Print angular velocity
         // Serial.print("Gyro (°/s) -> ");

@@ -25,8 +25,9 @@
 #define UART_TASK_STACK_SIZE 4096
 #define UART_TASK_PRIORITY   5
 
-#define MESSAGE_SIZE 128
+#define MESSAGE_SIZE 512
 
+static char ultrasonic_state[MESSAGE_SIZE];
 static char robot_state[MESSAGE_SIZE];
 static char arduino_command[MESSAGE_SIZE];
 
@@ -98,11 +99,26 @@ static void uart_task(void *arg){
         if (len > 0) {
             if (byte == '\n') {
                 message[index] = '\0';
-                if (xSemaphoreTake(message_mutex,portMAX_DELAY) == pdTRUE) {
-                    strncpy(robot_state,message,MESSAGE_SIZE - 1);
-                    robot_state[MESSAGE_SIZE - 1] = '\0';
+                // if (xSemaphoreTake(message_mutex,portMAX_DELAY) == pdTRUE) {
+                //     strncpy(robot_state,message,MESSAGE_SIZE - 1);
+                //     robot_state[MESSAGE_SIZE - 1] = '\0';
+                //     xSemaphoreGive(message_mutex);
+                // } 
+                if (xSemaphoreTake(message_mutex, portMAX_DELAY) == pdTRUE) {
+                    char *ultrasonic = strstr(message, "USR");
+                    if (ultrasonic != NULL) {
+                        *ultrasonic = '\0';       // Split message here
+                        strncpy(robot_state, message, MESSAGE_SIZE - 1);
+                        robot_state[MESSAGE_SIZE - 1] = '\0';
+                        strncpy(ultrasonic_state, ultrasonic + 4, MESSAGE_SIZE - 1);
+                        ultrasonic_state[MESSAGE_SIZE - 1] = '\0';
+                        
+                    } else {
+                        strncpy(robot_state, message, MESSAGE_SIZE - 1);
+                        robot_state[MESSAGE_SIZE - 1] = '\0';
+                    }
                     xSemaphoreGive(message_mutex);
-                } 
+                }
                 ESP_LOGI(TAG,"Robot state: %s", message);
                 index = 0;
             } else {
@@ -141,14 +157,32 @@ static void uart_task(void *arg){
 /* ----------------------------------------------------------
    Get latest robot state
    ---------------------------------------------------------- */
-esp_err_t uart_get_robot_state(char *buffer,size_t buffer_size){
-    if (buffer == NULL || buffer_size == 0) { return ESP_ERR_INVALID_ARG; }
-    if (xSemaphoreTake(message_mutex, portMAX_DELAY) != pdTRUE) { return ESP_FAIL; }
-    strncpy(buffer,robot_state,buffer_size - 1);
+esp_err_t uart_get_robot_state(char *buffer, size_t buffer_size){
+    if (buffer == NULL || buffer_size == 0) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (xSemaphoreTake(message_mutex, portMAX_DELAY) != pdTRUE) {
+        return ESP_FAIL;
+    }
+    strncpy(buffer, robot_state, buffer_size - 1);
     buffer[buffer_size - 1] = '\0';
+
+    strncat(buffer, "USR-", buffer_size - strlen(buffer) - 1);
+    strncat(buffer, ultrasonic_state, buffer_size - strlen(buffer) - 1);
+
     xSemaphoreGive(message_mutex);
+
     return ESP_OK;
 }
+
+// esp_err_t uart_get_robot_state(char *buffer,size_t buffer_size){
+//     if (buffer == NULL || buffer_size == 0) { return ESP_ERR_INVALID_ARG; }
+//     if (xSemaphoreTake(message_mutex, portMAX_DELAY) != pdTRUE) { return ESP_FAIL; }
+//     strncpy(buffer,robot_state,buffer_size - 1);
+//     buffer[buffer_size - 1] = '\0';
+//     xSemaphoreGive(message_mutex);
+//     return ESP_OK;
+// }
 
 /* ----------------------------------------------------------
    HTTP provides command for Arduino

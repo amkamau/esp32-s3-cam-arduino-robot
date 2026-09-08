@@ -12,7 +12,7 @@ const int echoPin = 7;
 float distance = 0;
 
 int angle = 0;
-int step = 2;
+int step = 5;
 
 static float get_distance();
 
@@ -25,22 +25,38 @@ void Ultrasonic_Init(){
 }
 
 void Ultrasonic_Update(RobotState &state){
+
     if(state.scanning){
-        myServo.write(angle);
-        delay(20);
-        distance = get_distance();
+        if(!state.ServoAngleWritten){
+            myServo.write(state.ServoAngle);
+            state.ServoAngleWritten = true;
+            return;
+        }
+        /* Initialize lat Read time */
+        if(state.UltrasonicLastReadTime == 0){ state.UltrasonicLastReadTime = millis();}
 
-        Serial.print(distance);
-        
-        state.angle = angle;
-        state.distance = int(distance);
+        /* Emulate Sleep 50ms */
+        if((millis() - state.UltrasonicLastReadTime) >= 50){
+            distance = get_distance();
+            int len = strlen(state.readAngles);
+            snprintf(state.readAngles + len, sizeof(state.readAngles) - len, "%d:%d,", state.ServoAngle, int(distance));
 
-        angle += step;
-        if (angle >= 180 || angle <= 0)
-            step = -step;
-    }else if((state.scanning == false) && (state.angle != 90)){
+            /* Update state */            
+            state.ServoAngle += step;
+            state.UltrasonicLastReadTime = millis();
+            state.ServoAngleWritten = false;
+
+            /* Reset Angles */
+            if(state.ServoAngle >= 180 || state.ServoAngle <= 0){
+                step = -step;                    
+                state.ServoAnglesReady = true;
+            }
+        }
+
+    }else if(!state.scanning && state.ServoAngle != 90){
+
         myServo.write(90);
-        state.angle = 90;
+        state.ServoAngle = 90;
         return;
     }
 }
