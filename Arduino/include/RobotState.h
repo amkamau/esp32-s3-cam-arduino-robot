@@ -9,7 +9,7 @@ struct RobotState
     int ServoAngle = 90;
     bool ServoAngleWritten = false;
     bool ServoAnglesReady = false;
-    char readAngles[400] = "";
+    char readAngles[400] = "UR";
     unsigned long UltrasonicLastReadTime = 0;
 
     // IR sensors

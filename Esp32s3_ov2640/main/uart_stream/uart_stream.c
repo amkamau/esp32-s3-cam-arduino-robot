@@ -27,8 +27,8 @@
 
 #define MESSAGE_SIZE 512
 
-static char ultrasonic_state[MESSAGE_SIZE];
 static char robot_state[MESSAGE_SIZE];
+static char ultrasonic_state[MESSAGE_SIZE];
 static char arduino_command[MESSAGE_SIZE];
 
 static SemaphoreHandle_t message_mutex;
@@ -105,7 +105,7 @@ static void uart_task(void *arg){
                 //     xSemaphoreGive(message_mutex);
                 // } 
                 if (xSemaphoreTake(message_mutex, portMAX_DELAY) == pdTRUE) {
-                    char *ultrasonic = strstr(message, "USR");
+                    char *ultrasonic = strstr(message, "UR");
                     if (ultrasonic != NULL) {
                         *ultrasonic = '\0';       // Split message here
                         strncpy(robot_state, message, MESSAGE_SIZE - 1);
@@ -166,9 +166,9 @@ esp_err_t uart_get_robot_state(char *buffer, size_t buffer_size){
     }
     strncpy(buffer, robot_state, buffer_size - 1);
     buffer[buffer_size - 1] = '\0';
-
-    strncat(buffer, "USR-", buffer_size - strlen(buffer) - 1);
+    //strncat(buffer, "-UR-", buffer_size - strlen(buffer) - 1);
     strncat(buffer, ultrasonic_state, buffer_size - strlen(buffer) - 1);
+    
 
     xSemaphoreGive(message_mutex);
 

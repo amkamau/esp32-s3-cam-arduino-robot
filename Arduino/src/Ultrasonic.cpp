@@ -35,8 +35,8 @@ void Ultrasonic_Update(RobotState &state){
         /* Initialize lat Read time */
         if(state.UltrasonicLastReadTime == 0){ state.UltrasonicLastReadTime = millis();}
 
-        /* Emulate Sleep 50ms */
-        if((millis() - state.UltrasonicLastReadTime) >= 50){
+        /* Emulate Sleep 25ms */
+        if((millis() - state.UltrasonicLastReadTime) >= 25){
             distance = get_distance();
             int len = strlen(state.readAngles);
             snprintf(state.readAngles + len, sizeof(state.readAngles) - len, "%d:%d,", state.ServoAngle, int(distance));

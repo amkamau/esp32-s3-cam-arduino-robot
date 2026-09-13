@@ -47,19 +47,18 @@ void Serial_Send(RobotState &state){
 
     if(state.ServoAnglesReady && state.scanning){               
         
-        String ultrasonic_packet = "USR" + String(state.readAngles);
+        packet += state.readAngles;
 
-        espSerial.println(ultrasonic_packet);
-        Serial.println(String(state.readAngles));
+        //espSerial.println(String(state.readAngles));
 
         state.ServoAnglesReady = false;
-        state.readAngles[0] = '\0'; 
+        strcpy(state.readAngles, "UR");
 
     }
 
     if (packet != prevRobotState || prevRobotState == "" || state.FirstBoot){ 
         espSerial.println(packet);
-        Serial.println("Robot state: " + packet);     
+        //Serial.println("Robot state: " + packet);     
         if(state.FirstBoot){state.FirstBoot = false; }   
     }
 
