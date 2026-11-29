@@ -2,6 +2,29 @@
 
 Robot control and camera system using an **ESP32-S3-CAM** and **Arduino**.
 
+## Robot
+
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="assets/demo.gif" width="310">
+    </td>
+    <td>
+      <table>
+        <tr>
+          <td><img src="assets/front.jpg" width="250"></td>
+          <td><img src="assets/back.jpg" width="250"></td>
+        </tr>
+        <tr>
+          <td><img src="assets/left.jpg" width="250"></td>
+          <td><img src="assets/right.jpg" width="250"></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+
 ## Architecture
 
 ```text
